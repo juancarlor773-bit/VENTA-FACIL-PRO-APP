@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="VentaFácil PRO — Sistema de ventas para pequeños negocios" />
+  <meta name="theme-color" content="#0f4424" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- CSS principal -->
+  <link rel="stylesheet" href="css/app.css" />
+
+  <!-- CSS de impresión (solo activo al imprimir) -->
+  <link rel="stylesheet" href="css/print.css" media="print" />
+
+  <title>VentaFácil PRO</title>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SPLASH — Pantalla de carga inicial
+  ═══════════════════════════════════════════════════════ -->
+  <div id="splash" class="splash" role="status" aria-label="Cargando VentaFácil PRO">
+    <div class="splash__logo">
+      <span class="splash__icon" id="app-icono-principal">🛒</span>
+      <span class="splash__brand">VentaFácil<strong>PRO</strong></span>
+    </div>
+    <div class="splash__spinner" aria-hidden="true"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       MODO CAJERA — App principal
+       Vistas: #ventas · #cobro · #productos · #mandado
+               #reportes · #config
+       El router decide cuál mostrar según el hash de la URL.
+  ═══════════════════════════════════════════════════════ -->
+  <div id="app-cajera" class="app" hidden>
+
+    <!-- ── Topbar ──────────────────────────────────────── -->
+    <header class="topbar" role="banner">
+      <div class="topbar__left">
+        <span class="topbar__brand">VF<strong>PRO</strong></span>
+      </div>
+      <div class="topbar__center">
+        <span id="topbar-title" class="topbar__title">Ventas</span>
+      </div>
+      <div class="topbar__right">
+        <button
+          id="btn-config"
+          class="topbar__btn"
+          aria-label="Configuración"
+          data-navigate="config"
+        >⚙️</button>
+      </div>
+    </header>
+
+    <!-- ── Contenedor de vistas ────────────────────────── -->
+    <main id="view-container" class="view-container" role="main">
+
+      <!-- ━━━ VISTA: VENTAS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <section
+        id="view-ventas"
+        class="view"
+        data-view="ventas"
+        aria-label="Módulo de ventas"
+        hidden
+      >
+        <!-- Barra del carrito (sticky) -->
+        <div class="carrito-bar" id="carrito-bar" aria-live="polite">
+          <span class="carrito-bar__items" id="carrito-count">0 productos</span>
+          <span class="carrito-bar__total" id="carrito-total">$0.00</span>
+          <button
+            id="btn-cobrar"
+            class="btn btn--primary btn--cobrar"
+            disabled
+            aria-label="Ir a cobrar"
+          >Cobrar</button>
+        </div>
+
+        <!-- Buscador de ventas -->
+        <div class="buscador-wrap buscador-wrap--ventas" id="ventas-buscador-wrap">
+          <div class="buscador-ventas">
+            <span class="buscador-ventas__icono" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="ventas-buscar"
+              class="buscador-ventas__input"
+              placeholder="Buscar producto..."
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              inputmode="search"
+            />
+            <button
+              id="ventas-buscar-limpiar"
+              class="buscador-ventas__limpiar"
+              aria-label="Limpiar búsqueda"
+              hidden
+            >✕</button>
+          </div>
+        </div>
+
+        <!-- Grid de botones de productos -->
+        <div
+          id="productos-grid"
+          class="productos-grid"
+          role="list"
+          aria-label="Productos disponibles"
+        >
+          <!-- Generado por ventas.js -->
+        </div>
+
+        <!-- Estado vacío -->
+        <div id="ventas-empty" class="empty-state" hidden>
+          <span class="empty-state__icon">📦</span>
+          <p class="empty-state__msg">
+            Aún no tienes productos.<br>¡Agrega uno en "Productos"!
+          </p>
+          <button class="btn btn--secondary" data-navigate="productos">
+            Ir a Productos
+          </button>
+        </div>
+      </section>
+
+      <!-- ━━━ VISTA: COBRO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <section
+        id="view-cobro"
+        class="view"
+        data-view="cobro"
+        aria-label="Resumen de cobro"
+        hidden
+      >
+        <div class="cobro-wrap">
+          <h2 class="cobro__titulo">Resumen de Venta</h2>
+
+          <ul id="cobro-lista" class="cobro-lista" aria-label="Productos en carrito">
+            <!-- Generado por ventas.js -->
+          </ul>
+
+          <div class="cobro-totales">
+            <div class="cobro-totales__row">
+              <span>Subtotal</span>
+              <span id="cobro-subtotal">$0.00</span>
+            </div>
+            <div class="cobro-totales__row cobro-totales__row--total">
+              <strong>Total</strong>
+              <strong id="cobro-total-final">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="cobro-acciones">
+            <button id="btn-cancelar-cobro" class="btn btn--ghost">
+              ← Seguir agregando
+            </button>
+            <button id="btn-confirmar-venta" class="btn btn--success btn--lg">
+              ✅ Confirmar venta
+            </button>
+          </div>
+
+          <!-- Opciones de ticket -->
+          <div class="cobro-ticket-opts">
+            <label class="toggle-label">
+              <input type="checkbox" id="ticket-imprimir" class="toggle-input" />
+              <span class="toggle-track"></span>
+              <span>Imprimir ticket al confirmar</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="ticket-whatsapp" class="toggle-input" />
+              <span class="toggle-track"></span>
+              <span>Enviar ticket por WhatsApp</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ━━━ VISTA: PRODUCTOS ━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <section
+        id="view-productos"
+        class="view"
+        data-view="productos"
+        aria-label="Gestión de productos"
+        hidden
+      >
+        <div class="section-header">
+          <h2 class="section-header__title">Mis Productos</h2>
+          <button id="btn-nuevo-producto" class="btn btn--primary btn--sm">
+            + Nuevo
+          </button>
+        </div>
+
+        <!-- Buscador -->
+        <div class="buscador-wrap">
+          <input
+            type="search"
+            id="productos-buscar"
+            class="form-input buscador"
+            placeholder="🔍  Buscar producto..."
+            autocomplete="off"
+          />
+        </div>
+
+        <ul id="productos-lista" class="lista-items" aria-label="Lista de productos">
+          <!-- Generado por productos.js -->
+        </ul>
+
+        <div id="productos-empty" class="empty-state" hidden>
+          <span class="empty-state__icon">🏷️</span>
+          <p class="empty-state__msg">No tienes productos todavía.</p>
+          <button id="btn-nuevo-producto-empty" class="btn btn--primary">
+            + Agregar primer producto
+          </button>
+        </div>
+      </section>
+
+      <!-- ━━━ VISTA: MANDADO ━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <section
+        id="view-mandado"
+        class="view"
+        data-view="mandado"
+        aria-label="Registro de compras y costos"
+        hidden
+      >
+        <div class="section-header">
+          <h2 class="section-header__title">El Mandado</h2>
+          <button id="btn-nuevo-gasto" class="btn btn--primary btn--sm">
+            + Registrar
+          </button>
+        </div>
+
+        <div class="mandado-resumen" id="mandado-resumen">
+          <div class="stat-card">
+            <span class="stat-card__label">Gasto hoy</span>
+            <span class="stat-card__value" id="mandado-hoy">$0.00</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">Esta semana</span>
+            <span class="stat-card__value" id="mandado-semana">$0.00</span>
+          </div>
+        </div>
+
+        <ul id="mandado-lista" class="lista-items" aria-label="Lista de gastos">
+          <!-- Generado por mandado.js -->
+        </ul>
+
+        <div id="mandado-empty" class="empty-state" hidden>
+          <span class="empty-state__icon">🛍️</span>
+          <p class="empty-state__msg">No has registrado gastos todavía.</p>
+        </div>
+      </section>
+
+      <!-- ━━━ VISTA: REPORTES (HISTORIAL) ━━━━━━━━━━━━━━ -->
+      <section
+        id="view-reportes"
+        class="view"
+        data-view="reportes"
+        aria-label="Historial y reportes"
+        hidden
+      >
+        <div class="reporte-tabs" role="tablist" aria-label="Período">
+          <button class="reporte-tab reporte-tab--active"
+            data-periodo="hoy" role="tab" aria-selected="true">Hoy</button>
+          <button class="reporte-tab"
+            data-periodo="semana" role="tab" aria-selected="false">Semana</button>
+          <button class="reporte-tab"
+            data-periodo="mes" role="tab" aria-selected="false">Mes</button>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card kpi-card--ventas">
+            <span class="kpi-card__label">Ventas</span>
+            <span class="kpi-card__value" id="kpi-ventas">$0.00</span>
+          </div>
+          <div class="kpi-card kpi-card--costos">
+            <span class="kpi-card__label">Costos</span>
+            <span class="kpi-card__value" id="kpi-costos">$0.00</span>
+          </div>
+          <div class="kpi-card kpi-card--ganancia">
+            <span class="kpi-card__label">Ganancia</span>
+            <span class="kpi-card__value" id="kpi-ganancia">$0.00</span>
+          </div>
+          <div class="kpi-card kpi-card--margen">
+            <span class="kpi-card__label">Margen</span>
+            <span class="kpi-card__value" id="kpi-margen">0%</span>
+          </div>
+        </div>
+
+        <div class="insight-card" id="insight-card" aria-live="polite">
+          <span class="insight-card__icon">💡</span>
+          <p class="insight-card__texto" id="insight-texto">Calculando...</p>
+        </div>
+
+        <div class="reporte-seccion">
+          <h3 class="reporte-seccion__titulo">Más vendidos</h3>
+          <ul id="top-productos" class="top-lista"></ul>
+        </div>
+
+        <div class="reporte-seccion">
+          <h3 class="reporte-seccion__titulo">Ventas del período</h3>
+          <ul id="historial-ventas" class="lista-items"></ul>
+        </div>
+      </section>
+
+      <!-- ━━━ VISTA: CONFIGURACIÓN ━━━━━━━━━━━━━━━━━━━━━ -->
+      <section
+        id="view-config"
+        class="view"
+        data-view="config"
+        aria-label="Configuración"
+        hidden
+      >
+        <div class="config-wrap">
+          <h2 class="config__titulo">Configuración</h2>
+
+          <!-- Negocio -->
+          <div class="config-bloque">
+            <h3 class="config-bloque__titulo">Tu negocio</h3>
+            <div class="form-group">
+              <label class="form-label" for="config-nombre">Nombre</label>
+              <input type="text" id="config-nombre" class="form-input"
+                placeholder="Ej: Frutería La Esperanza" maxlength="60" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="config-moneda">Moneda</label>
+              <select id="config-moneda" class="form-select">
+                <option value="MXN">🇲🇽 Peso Mexicano (MXN)</option>
+                <option value="USD">🇺🇸 Dólar (USD)</option>
+                <option value="COP">🇨🇴 Peso Colombiano (COP)</option>
+                <option value="ARS">🇦🇷 Peso Argentino (ARS)</option>
+                <option value="GTQ">🇬🇹 Quetzal (GTQ)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="config-telefono">WhatsApp</label>
+              <input type="tel" id="config-telefono" class="form-input"
+                placeholder="+52 477 000 0000" />
+            </div>
+            <button id="btn-guardar-config" class="btn btn--primary btn--full">
+              Guardar cambios
+            </button>
+          </div>
+
+          <!-- Corte de caja -->
+          <div class="config-bloque">
+            <h3 class="config-bloque__titulo">Corte de caja</h3>
+            <div class="form-group">
+              <label class="form-label" for="config-periodo-corte">
+                Período por defecto
+              </label>
+              <select id="config-periodo-corte" class="form-select">
+                <option value="dia">Diario</option>
+                <option value="semana">Semanal</option>
+                <option value="turno">Por turno (manual)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="config-hora-corte">
+                Hora de corte del día
+              </label>
+              <input type="time" id="config-hora-corte" class="form-input"
+                value="21:00" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="config-ancho-ticket">
+                Ancho de impresora térmica
+              </label>
+              <select id="config-ancho-ticket" class="form-select">
+                <option value="80mm">80mm (más común)</option>
+                <option value="58mm">58mm (pequeña / económica)</option>
+              </select>
+            </div>
+            <p class="config-hint">
+              El botón 🧾 flotante abre el corte desde cualquier pantalla.
+            </p>
+          </div>
+
+          <!-- Dashboard -->
+          <div class="config-bloque">
+            <h3 class="config-bloque__titulo">Dashboard del dueño</h3>
+            <p class="config-hint">
+              Abre el dashboard en otra pestaña del navegador para ver las
+              ventas en tiempo real sin interrumpir a la cajera.
+            </p>
+            <a
+              href="#dashboard"
+              target="_blank"
+              class="btn btn--secondary btn--full"
+            >📺 Abrir Dashboard →</a>
+          </div>
+
+          <!-- Respaldo -->
+          <div class="config-bloque">
+            <h3 class="config-bloque__titulo">Respaldo de datos</h3>
+            <div class="config-acciones-fila">
+              <button id="btn-exportar" class="btn btn--secondary btn--sm">
+                ⬇️ Exportar backup
+              </button>
+              <label class="btn btn--secondary btn--sm" for="input-importar">
+                ⬆️ Importar backup
+                <input type="file" id="input-importar" accept=".json"
+                  style="display:none" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Zona de peligro -->
+          <div class="config-bloque config-bloque--peligro">
+            <h3 class="config-bloque__titulo config-bloque__titulo--peligro">
+              Zona de peligro
+            </h3>
+            <button id="btn-limpiar-datos" class="btn btn--danger btn--sm">
+              🗑️ Borrar todos los datos
+            </button>
+          </div>
+
+          <!-- Personalización de íconos del menú -->
+          <div class="config-bloque">
+            <h3 class="config-bloque__titulo">Íconos del menú</h3>
+            <p class="form-hint">Toca cualquier ícono para cambiarlo.</p>
+            <div class="config-nav-icons">
+              <div class="config-nav-icon-item">
+                <button type="button" class="emoji-preview emoji-preview--sm"
+                  id="cfg-icon-ventas" data-nav-icon="nav-icon-ventas"
+                  title="Ícono de Ventas">🛒</button>
+                <span class="config-nav-icon-label">Ventas</span>
+              </div>
+              <div class="config-nav-icon-item">
+                <button type="button" class="emoji-preview emoji-preview--sm"
+                  id="cfg-icon-productos" data-nav-icon="nav-icon-productos"
+                  title="Ícono de Productos">📦</button>
+                <span class="config-nav-icon-label">Productos</span>
+              </div>
+              <div class="config-nav-icon-item">
+                <button type="button" class="emoji-preview emoji-preview--sm"
+                  id="cfg-icon-mandado" data-nav-icon="nav-icon-mandado"
+                  title="Ícono de Mandado">🛍️</button>
+                <span class="config-nav-icon-label">Mandado</span>
+              </div>
+              <div class="config-nav-icon-item">
+                <button type="button" class="emoji-preview emoji-preview--sm"
+                  id="cfg-icon-reportes" data-nav-icon="nav-icon-reportes"
+                  title="Ícono de Historial">📋</button>
+                <span class="config-nav-icon-label">Historial</span>
+              </div>
+              <div class="config-nav-icon-item">
+                <button type="button" class="emoji-preview emoji-preview--sm"
+                  id="cfg-icon-app" data-nav-icon="app-icono-principal"
+                  title="Ícono principal de la app">🛒</button>
+                <span class="config-nav-icon-label">App</span>
+              </div>
+            </div>
+            <!-- Mini picker para íconos de navegación -->
+            <div class="emoji-picker emoji-picker--inline" id="emoji-picker-nav" hidden>
+              <div class="emoji-picker__tabs" role="tablist">
+                <button class="emoji-tab emoji-tab--active" data-cat="frutas">🍎</button>
+                <button class="emoji-tab" data-cat="bebidas">🥤</button>
+                <button class="emoji-tab" data-cat="abarrotes">🛒</button>
+                <button class="emoji-tab" data-cat="carnes">🥩</button>
+                <button class="emoji-tab" data-cat="lacteos">🥛</button>
+                <button class="emoji-tab" data-cat="limpieza">🧹</button>
+                <button class="emoji-tab" data-cat="papeleria">✏️</button>
+                <button class="emoji-tab" data-cat="otros">📦</button>
+              </div>
+              <div class="emoji-picker__grid" id="emoji-grid-nav"></div>
+            </div>
+          </div>
+
+          <div class="config-info">
+            <p>VentaFácil PRO · Versión 1.0.0 MVP</p>
+            <p>Datos guardados localmente en este dispositivo.</p>
+          </div>
+        </div>
+      </section>
+
+    </main><!-- /view-container -->
+
+    <!-- ── Tabbar (móvil) / Sidebar (desktop) ──────────── -->
+    <nav class="tabbar" role="navigation" aria-label="Navegación principal">
+      <button class="tabbar__btn tabbar__btn--active"
+        data-navigate="ventas" aria-label="Ventas" aria-current="page">
+        <span class="tabbar__icon" id="nav-icon-ventas" aria-hidden="true">🛒</span>
+        <span class="tabbar__label">Ventas</span>
+      </button>
+      <button class="tabbar__btn"
+        data-navigate="productos" aria-label="Productos">
+        <span class="tabbar__icon" id="nav-icon-productos" aria-hidden="true">📦</span>
+        <span class="tabbar__label">Productos</span>
+      </button>
+      <button class="tabbar__btn"
+        data-navigate="mandado" aria-label="Mandado">
+        <span class="tabbar__icon" id="nav-icon-mandado" aria-hidden="true">🛍️</span>
+        <span class="tabbar__label">Mandado</span>
+      </button>
+      <button class="tabbar__btn"
+        data-navigate="reportes" aria-label="Historial">
+        <span class="tabbar__icon" id="nav-icon-reportes" aria-hidden="true">📋</span>
+        <span class="tabbar__label">Historial</span>
+      </button>
+      <button class="tabbar__btn"
+        data-navigate="config" aria-label="Configuración">
+        <span class="tabbar__icon" aria-hidden="true">⚙️</span>
+        <span class="tabbar__label">Config</span>
+      </button>
+      <!-- Toggle solo visible en desktop (CSS lo oculta en móvil) -->
+      <button
+        id="sidebar-toggle"
+        class="sidebar-toggle"
+        aria-label="Expandir o colapsar menú"
+        title="Expandir menú"
+      >
+        <span class="sidebar-toggle__icon">▶</span>
+      </button>
+    </nav>
+
+    <!-- ── Botón flotante: Corte de caja (FAB) ─────────── -->
+    <!--
+      Visible en TODAS las vistas de la cajera.
+      Posición: esquina inferior derecha, encima del tabbar.
+      Abre el modal de corte de caja.
+    -->
+    <button
+      id="btn-corte-flotante"
+      class="fab-corte"
+      aria-label="Abrir corte de caja"
+      title="Corte de caja"
+    >
+      <span class="fab-corte__icon" aria-hidden="true">🧾</span>
+      <span class="fab-corte__label">Corte</span>
+    </button>
+
+  </div><!-- /app-cajera -->
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       MODO DASHBOARD — Vista del dueño
+       Ruta: #dashboard (abrir en otra pestaña)
+       Se actualiza al instante vía evento CustomEvent 'venta:nueva'
+       que dispara ventas.js cada vez que se confirma una venta.
+       Como comparten el mismo localStorage, el dashboard lee
+       los datos actualizados inmediatamente.
+  ═══════════════════════════════════════════════════════ -->
+  <div id="app-dashboard" class="dashboard" hidden>
+
+    <!-- Header del dashboard -->
+    <header class="dash-header">
+      <div class="dash-header__brand">
+        <span class="dash-header__logo">VF<strong>PRO</strong></span>
+        <span class="dash-header__negocio" id="dash-nombre-negocio">
+          Mi Negocio
+        </span>
+      </div>
+      <div class="dash-header__right">
+        <div class="dash-live" aria-label="En tiempo real">
+          <span class="dash-live__dot" aria-hidden="true"></span>
+          <span class="dash-live__texto">EN VIVO</span>
+        </div>
+        <span class="dash-header__fecha" id="dash-fecha"></span>
+      </div>
+    </header>
+
+    <main class="dash-main">
+
+      <!-- Fila 1: KPIs grandes del día -->
+      <section class="dash-seccion" aria-label="Resumen del día">
+        <h2 class="dash-seccion__titulo">Hoy</h2>
+        <div class="dash-kpis">
+
+          <div class="dash-kpi dash-kpi--ventas">
+            <span class="dash-kpi__label">Total vendido</span>
+            <span class="dash-kpi__valor" id="dash-total-ventas">$0.00</span>
+            <span class="dash-kpi__sub" id="dash-num-ventas">0 ventas</span>
+          </div>
+
+          <div class="dash-kpi dash-kpi--ganancia">
+            <span class="dash-kpi__label">Ganancia neta</span>
+            <span class="dash-kpi__valor" id="dash-ganancia">$0.00</span>
+            <span class="dash-kpi__sub" id="dash-margen">0% margen</span>
+          </div>
+
+          <div class="dash-kpi dash-kpi--costos">
+            <span class="dash-kpi__label">En costos</span>
+            <span class="dash-kpi__valor" id="dash-costos">$0.00</span>
+            <span class="dash-kpi__sub" id="dash-num-gastos">0 compras hoy</span>
+          </div>
+
+          <div class="dash-kpi dash-kpi--ticket">
+            <span class="dash-kpi__label">Ticket promedio</span>
+            <span class="dash-kpi__valor" id="dash-ticket-prom">$0.00</span>
+            <span class="dash-kpi__sub" id="dash-ultima-venta">Sin ventas aún</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Fila 2: Gráfica de barras por hora -->
+      <section class="dash-seccion" aria-label="Ventas por hora hoy">
+        <h2 class="dash-seccion__titulo">Ventas por hora</h2>
+        <div class="dash-grafica-wrap">
+          <div
+            id="dash-grafica-horas"
+            class="dash-grafica"
+            role="img"
+            aria-label="Gráfica de barras: ventas por hora del día actual"
+          >
+            <!-- Generado por dashboard.js -->
+          </div>
+          <div class="dash-grafica__eje-x" id="dash-eje-horas">
+            <!-- Etiquetas de horas generadas por dashboard.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Fila 3: Top productos + últimas ventas -->
+      <div class="dash-fila-doble">
+
+        <section class="dash-seccion" aria-label="Top productos hoy">
+          <h2 class="dash-seccion__titulo">Top productos hoy</h2>
+          <ul id="dash-top-productos" class="dash-top-lista">
+            <!-- Generado por dashboard.js -->
+          </ul>
+        </section>
+
+        <section class="dash-seccion" aria-label="Últimas ventas">
+          <h2 class="dash-seccion__titulo">Últimas ventas</h2>
+          <ul id="dash-ultimas-ventas" class="dash-ventas-lista">
+            <!--
+              Máx 8 ventas visibles.
+              Se actualiza al instante al confirmar cada venta.
+            -->
+          </ul>
+        </section>
+
+      </div>
+
+      <!-- Fila 4: Gráfica comparativa de la semana -->
+      <section class="dash-seccion" aria-label="Comparativa semanal">
+        <h2 class="dash-seccion__titulo">Esta semana</h2>
+        <div class="dash-semana-wrap">
+          <div
+            id="dash-grafica-semana"
+            class="dash-grafica dash-grafica--semana"
+            role="img"
+            aria-label="Gráfica de ventas de los últimos 7 días"
+          >
+            <!-- Generado por dashboard.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Insight en lenguaje natural -->
+      <div class="dash-insight" id="dash-insight" aria-live="polite">
+        <span class="dash-insight__icon">💡</span>
+        <p class="dash-insight__texto" id="dash-insight-texto">
+          Cargando datos del día...
+        </p>
+      </div>
+
+    </main>
+  </div><!-- /app-dashboard -->
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       MODALES GLOBALES
+  ═══════════════════════════════════════════════════════ -->
+
+  <!-- Modal: Nuevo / Editar producto -->
+  <div id="modal-producto" class="modal" role="dialog"
+    aria-modal="true" aria-labelledby="modal-producto-titulo" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__panel">
+      <div class="modal__header">
+        <h3 id="modal-producto-titulo" class="modal__titulo">Nuevo Producto</h3>
+        <button class="modal__cerrar" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal__body">
+        <input type="hidden" id="p-id" />
+        <!-- Emoji Picker -->
+        <div class="form-group">
+          <label class="form-label">Ícono del producto</label>
+          <div class="emoji-picker-wrap">
+            <button type="button" id="p-emoji-preview" class="emoji-preview"
+              aria-label="Emoji seleccionado, clic para cambiar">📦</button>
+            <input type="hidden" id="p-emoji" value="📦" />
+            <div class="emoji-picker" id="emoji-picker" hidden>
+              <div class="emoji-picker__tabs" role="tablist">
+                <button class="emoji-tab emoji-tab--active" data-cat="frutas">🍎</button>
+                <button class="emoji-tab" data-cat="bebidas">🥤</button>
+                <button class="emoji-tab" data-cat="abarrotes">🛒</button>
+                <button class="emoji-tab" data-cat="carnes">🥩</button>
+                <button class="emoji-tab" data-cat="lacteos">🥛</button>
+                <button class="emoji-tab" data-cat="limpieza">🧹</button>
+                <button class="emoji-tab" data-cat="papeleria">✏️</button>
+                <button class="emoji-tab" data-cat="otros">📦</button>
+              </div>
+              <div class="emoji-picker__grid" id="emoji-grid"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-nombre">Nombre *</label>
+          <input type="text" id="p-nombre" class="form-input"
+            placeholder="Ej: Manzana" maxlength="40" required />
+        </div>
+
+        <!-- Unidad de medida -->
+        <div class="form-group">
+          <label class="form-label" for="p-unidad">Unidad de venta *</label>
+          <div class="unidad-selector" id="unidad-selector">
+            <button type="button" class="unidad-btn unidad-btn--active" data-unidad="pza">🔢 Pieza</button>
+            <button type="button" class="unidad-btn" data-unidad="kg">⚖️ Kg</button>
+            <button type="button" class="unidad-btn" data-unidad="g">⚖️ Gramo</button>
+            <button type="button" class="unidad-btn" data-unidad="lt">🧴 Litro</button>
+            <button type="button" class="unidad-btn" data-unidad="ml">💧 mL</button>
+            <button type="button" class="unidad-btn" data-unidad="manojo">🌿 Manojo</button>
+            <button type="button" class="unidad-btn" data-unidad="docena">🥚 Docena</button>
+            <button type="button" class="unidad-btn" data-unidad="caja">📦 Caja</button>
+          </div>
+          <input type="hidden" id="p-unidad" value="pza" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="p-precio">
+              Precio de venta * <span id="p-precio-label" class="form-label-hint">(por pza)</span>
+            </label>
+            <input type="number" id="p-precio" class="form-input"
+              placeholder="0.00" min="0" step="0.01" required inputmode="decimal" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-costo">
+              Costo unitario <span class="form-label-hint">(por pza)</span>
+            </label>
+            <input type="number" id="p-costo" class="form-input"
+              placeholder="0.00" min="0" step="0.01" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-categoria">Categoría</label>
+          <select id="p-categoria" class="form-select">
+            <option value="">Sin categoría</option>
+            <option value="frutas">🍎 Frutas y verduras</option>
+            <option value="bebidas">🥤 Bebidas</option>
+            <option value="abarrotes">🛒 Abarrotes</option>
+            <option value="papeleria">✏️ Papelería</option>
+            <option value="limpieza">🧹 Limpieza</option>
+            <option value="otro">📦 Otro</option>
+          </select>
+        </div>
+
+        <!-- Inventario (opcional) -->
+        <div class="form-divider">
+          <span class="form-divider__label">Inventario (opcional)</span>
+        </div>
+        <p class="form-hint">
+          Déjalo vacío si no quieres controlar el stock de este producto.
+        </p>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="p-stock">Stock actual</label>
+            <input type="number" id="p-stock" class="form-input"
+              placeholder="Ej: 50" min="0" step="1" inputmode="numeric" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-stock-min">Alerta cuando queden</label>
+            <input type="number" id="p-stock-min" class="form-input"
+              placeholder="Ej: 5" min="0" step="1" inputmode="numeric" />
+          </div>
+        </div>
+
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--ghost" data-close-modal>Cancelar</button>
+        <button id="btn-guardar-producto" class="btn btn--primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Registrar gasto -->
+  <div id="modal-gasto" class="modal" role="dialog"
+    aria-modal="true" aria-labelledby="modal-gasto-titulo" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__panel">
+      <div class="modal__header">
+        <h3 id="modal-gasto-titulo" class="modal__titulo">Registrar Compra</h3>
+        <button class="modal__cerrar" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="form-group">
+          <label class="form-label" for="g-descripcion">¿Qué compraste? *</label>
+          <input type="text" id="g-descripcion" class="form-input"
+            placeholder="Ej: Caja de manzanas" maxlength="60" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="g-monto">
+              💸 Lo que pagaste *
+              <span class="form-label-hint">(total $)</span>
+            </label>
+            <input type="number" id="g-monto" class="form-input"
+              placeholder="Ej: 150.00" min="0" step="0.01" required inputmode="decimal" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="g-cantidad">
+              📦 Cantidad comprada
+              <span class="form-label-hint">(kg, pzas, lts...)</span>
+            </label>
+            <input type="number" id="g-cantidad" class="form-input"
+              placeholder="Ej: 10" min="0" step="0.01" inputmode="decimal" />
+          </div>
+        </div>
+
+        <!-- Preview del costo unitario calculado -->
+        <div id="g-costo-preview" class="gasto-costo-preview" hidden>
+          <span class="gasto-costo-preview__icon">🧮</span>
+          <span id="g-costo-preview-texto" class="gasto-costo-preview__texto"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="g-producto-rel">
+            Asociar a producto
+            <span class="form-label-hint">(actualiza su costo unitario)</span>
+          </label>
+          <select id="g-producto-rel" class="form-select">
+            <option value="">— No asociar —</option>
+            <!-- Generado por mandado.js -->
+          </select>
+        </div>
+        <!-- Hint de costo unitario calculado automático -->
+        <p id="g-costo-unit-hint" class="form-hint form-hint--calc"></p>
+
+        <div class="form-group">
+          <label class="form-label" for="g-fecha">Fecha</label>
+          <input type="date" id="g-fecha" class="form-input" />
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--ghost" data-close-modal>Cancelar</button>
+        <button id="btn-guardar-gasto" class="btn btn--primary">Registrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Corte de caja ─────────────────────────────────
+       Se abre desde el FAB 🧾 flotante.
+       Genera reporte por período y permite imprimir o
+       enviar resumen por WhatsApp.
+  ──────────────────────────────────────────────────────── -->
+  <div id="modal-corte" class="modal modal--corte" role="dialog"
+    aria-modal="true" aria-labelledby="modal-corte-titulo" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__panel modal__panel--corte">
+
+      <div class="modal__header">
+        <h3 id="modal-corte-titulo" class="modal__titulo">🧾 Corte de Caja</h3>
+        <button class="modal__cerrar" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal__body">
+
+        <!-- Selector de período -->
+        <div class="corte-periodo">
+          <div class="form-group">
+            <label class="form-label" for="corte-tipo">Período del corte</label>
+            <select id="corte-tipo" class="form-select">
+              <option value="hoy">Hoy</option>
+              <option value="ayer">Ayer</option>
+              <option value="semana">Esta semana</option>
+              <option value="semana-pasada">Semana pasada</option>
+              <option value="mes">Este mes</option>
+              <option value="personalizado">Personalizado...</option>
+            </select>
+          </div>
+
+          <!-- Rango personalizado (oculto por defecto) -->
+          <div class="form-row" id="corte-rango-custom" hidden>
+            <div class="form-group">
+              <label class="form-label" for="corte-desde">Desde</label>
+              <input type="date" id="corte-desde" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="corte-hasta">Hasta</label>
+              <input type="date" id="corte-hasta" class="form-input" />
+            </div>
+          </div>
+
+          <button id="btn-generar-corte" class="btn btn--primary btn--full">
+            Generar corte
+          </button>
+        </div>
+
+        <!-- Resultado del corte (oculto hasta generar) -->
+        <div id="corte-resultado" hidden>
+
+          <!--
+            #corte-ticket es lo que se imprime.
+            El CSS de print.css oculta todo excepto este bloque.
+            Funciona tanto en impresora térmica (80mm) como en PDF.
+          -->
+          <div id="corte-ticket" class="corte-ticket">
+
+            <div class="corte-ticket__header">
+              <p class="corte-ticket__negocio" id="corte-nombre-negocio"></p>
+              <h4 class="corte-ticket__titulo">CORTE DE CAJA</h4>
+              <p class="corte-ticket__periodo" id="corte-periodo-label"></p>
+              <p class="corte-ticket__fecha" id="corte-fecha-gen"></p>
+            </div>
+
+            <div class="corte-ticket__divider">- - - - - - - - - - - - - - -</div>
+
+            <!-- KPIs principales -->
+            <div class="corte-kpis">
+              <div class="corte-kpi">
+                <span class="corte-kpi__label">TOTAL VENDIDO</span>
+                <span class="corte-kpi__valor" id="corte-total">$0.00</span>
+              </div>
+              <div class="corte-kpi">
+                <span class="corte-kpi__label">TOTAL COSTOS</span>
+                <span class="corte-kpi__valor corte-kpi__valor--costo"
+                  id="corte-costos">$0.00</span>
+                <span id="corte-costos-nota" class="corte-costos-nota no-print" style="font-size:10px;color:var(--color-text-muted)"></span>
+              </div>
+              <div class="corte-kpi corte-kpi--grande">
+                <span class="corte-kpi__label">GANANCIA NETA</span>
+                <span class="corte-kpi__valor corte-kpi__valor--ganancia"
+                  id="corte-ganancia">$0.00</span>
+              </div>
+              <div class="corte-kpi">
+                <span class="corte-kpi__label">MARGEN</span>
+                <span class="corte-kpi__valor" id="corte-margen">0%</span>
+              </div>
+              <div class="corte-kpi">
+                <span class="corte-kpi__label">NÚM. VENTAS</span>
+                <span class="corte-kpi__valor" id="corte-num-ventas">0</span>
+              </div>
+              <div class="corte-kpi">
+                <span class="corte-kpi__label">TICKET PROMEDIO</span>
+                <span class="corte-kpi__valor" id="corte-ticket-prom">$0.00</span>
+              </div>
+            </div>
+
+            <!-- Balance de caja (visible solo si hay mandado) -->
+            <div id="corte-balance-wrap" hidden>
+              <div class="corte-ticket__divider">- - - - - - - - - - - - - - -</div>
+              <div class="corte-kpis">
+                <div class="corte-kpi corte-kpi--grande">
+                  <span class="corte-kpi__label">MANDADO / INVERSIÓN</span>
+                  <span class="corte-kpi__valor corte-kpi__valor--costo"
+                    id="corte-mandado">$0.00</span>
+                </div>
+                <div class="corte-kpi corte-kpi--grande">
+                  <span class="corte-kpi__label">BALANCE DEL DÍA</span>
+                  <span class="corte-kpi__valor" id="corte-balance">$0.00</span>
+                </div>
+              </div>
+              <p id="corte-balance-nota" class="corte-balance-nota"></p>
+            </div>
+
+            <div class="corte-ticket__divider">- - - - - - - - - - - - - - -</div>
+
+            <!-- Top 5 productos -->
+            <div class="corte-seccion">
+              <p class="corte-seccion__titulo">TOP PRODUCTOS</p>
+              <ul id="corte-top-productos" class="corte-top-lista">
+                <!-- Generado por corte.js -->
+              </ul>
+            </div>
+
+            <div class="corte-ticket__divider">- - - - - - - - - - - - - - -</div>
+
+            <!-- Detalle de gastos del período -->
+            <div class="corte-seccion">
+              <p class="corte-seccion__titulo">GASTOS / MANDADO</p>
+              <ul id="corte-gastos-lista" class="corte-gastos-lista">
+                <!-- Generado por corte.js -->
+              </ul>
+            </div>
+
+            <div class="corte-ticket__divider">- - - - - - - - - - - - - - -</div>
+
+            <p class="corte-ticket__footer">Generado con VentaFácil PRO</p>
+
+          </div><!-- /corte-ticket -->
+
+          <!-- Botones de acción del corte -->
+          <div class="corte-acciones">
+            <button id="btn-imprimir-corte" class="btn btn--primary">
+              🖨️ Imprimir
+            </button>
+            <button id="btn-whatsapp-corte" class="btn btn--success">
+              📲 WhatsApp
+            </button>
+          </div>
+
+        </div><!-- /corte-resultado -->
+      </div><!-- /modal__body -->
+    </div><!-- /modal__panel--corte -->
+  </div><!-- /modal-corte -->
+
+  <!-- Modal: Confirmación genérica -->
+  <div id="modal-confirm" class="modal" role="alertdialog"
+    aria-modal="true" aria-labelledby="modal-confirm-titulo" hidden>
+    <div class="modal__backdrop"></div>
+    <div class="modal__panel modal__panel--sm">
+      <div class="modal__header">
+        <h3 id="modal-confirm-titulo" class="modal__titulo">¿Confirmar?</h3>
+      </div>
+      <div class="modal__body">
+        <p id="modal-confirm-msg" class="modal__msg"></p>
+      </div>
+      <div class="modal__footer">
+        <button id="modal-confirm-cancel" class="btn btn--ghost">Cancelar</button>
+        <button id="modal-confirm-ok" class="btn btn--danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts / notificaciones -->
+  <div id="toast-container" class="toast-container"
+    aria-live="assertive" aria-atomic="true"></div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       SCRIPTS — orden estricto
+       db.js → utils.js → router.js → módulos → app.js
+  ═══════════════════════════════════════════════════════ -->
+  <script src="js/db.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/productos.js"></script>
+  <script src="js/ventas.js"></script>
+  <script src="js/mandado.js"></script>
+  <script src="js/tickets.js"></script>
+  <script src="js/reportes.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/corte.js"></script>
+  <script src="js/emojis.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
