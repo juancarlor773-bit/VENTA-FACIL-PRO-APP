@@ -1,0 +1,112 @@
+════════════════════════════════════════
+  VentaFácil PRO — Guía de Instalación
+════════════════════════════════════════
+
+═══════════════════════════════════════
+  OPCIÓN A: Solo en una laptop/PC
+  (La más simple)
+═══════════════════════════════════════
+
+1. Descomprime la carpeta ventafacil-pro/
+2. Abre Chrome o Edge
+3. Arrastra index.html al navegador
+   (o File → Open → selecciona index.html)
+4. La app ya funciona ✅
+
+Para instalarla como app de escritorio:
+  → Icono ⊕ en la barra de Chrome
+  → "Instalar VentaFácil PRO"
+  → Aparece en el escritorio
+
+═══════════════════════════════════════
+  OPCIÓN B: En múltiples dispositivos
+  (Laptop + tablet + celular)
+  Sin internet — solo necesitas WiFi local
+═══════════════════════════════════════
+
+REQUISITO: Todos los dispositivos
+conectados al MISMO WiFi de la tienda.
+
+── Paso 1: Instalar Node.js en la laptop ──
+  → Descarga en: nodejs.org
+  → Instala normalmente
+  → Reinicia la laptop
+
+── Paso 2: Iniciar el servidor ──
+  → Abre la carpeta ventafacil-pro/
+  → Clic derecho → "Abrir terminal aquí"
+     (Windows: "Abrir en Terminal" o
+      Shift + clic derecho → PowerShell)
+  → Escribe este comando y presiona Enter:
+
+      npx serve .
+
+  → Verás algo así:
+      Serving!
+      Local:   http://localhost:3000
+      Network: http://192.168.1.5:3000
+                      ↑
+              Esta IP es la importante
+
+── Paso 3: Abrir en cada dispositivo ──
+  → En cualquier celular o tablet
+    conectado al mismo WiFi:
+  → Abre Chrome
+  → Escribe la IP de arriba:
+      http://192.168.1.5:3000
+  → La app se abre ✅
+
+── Paso 4: Instalar como app ──
+  En Android (Chrome):
+  → Menú ⋮ → "Añadir a pantalla de inicio"
+
+  En iPhone/iPad (Safari):
+  → Botón compartir □↑ → "Añadir a pantalla"
+
+  En la laptop (Chrome/Edge):
+  → Icono ⊕ en la barra → Instalar
+
+═══════════════════════════════════════
+  OPCIÓN C: Servidor permanente
+  (Para que no tengas que abrir terminal
+  cada vez que enciendes la PC)
+═══════════════════════════════════════
+
+1. Crea un archivo llamado: iniciar.bat
+   (solo para Windows)
+
+2. Contenido del archivo:
+   ─────────────────────────────────
+   @echo off
+   cd /d "%~dp0"
+   npx serve .
+   pause
+   ─────────────────────────────────
+
+3. Guárdalo dentro de la carpeta ventafacil-pro/
+
+4. Cada día: doble clic en iniciar.bat
+   → El servidor arranca automáticamente
+   → Ya pueden entrar desde el celular
+
+═══════════════════════════════════════
+  NOTAS IMPORTANTES
+═══════════════════════════════════════
+
+✅ Los datos se guardan en CADA dispositivo
+   por separado (localStorage).
+   La cajera y el dueño NO comparten datos
+   automáticamente.
+
+✅ El corte de caja se puede enviar
+   por WhatsApp al dueño al final del día.
+
+✅ No necesitas internet para que funcione.
+   Solo el WiFi local para acceder desde
+   múltiples dispositivos.
+
+✅ Si solo usas una laptop, ni siquiera
+   necesitas Node.js. Solo doble clic
+   en index.html.
+
+════════════════════════════════════════
